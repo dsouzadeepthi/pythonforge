@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PythonForge — Python Interview Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════
+   DESIGN SYSTEM — Terminal Dark + Python Blue
+   ═══════════════════════════════════════ */
+:root {
+  --bg-0: #0d0e0f;
+  --bg-1: #141618;
+  --bg-2: #1b1e21;
+  --bg-3: #232729;
+  --bg-4: #2c3136;
+  --line: #2e3338;
+  --text-0: #f0f2f4;
+  --text-1: #c0c8d2;
+  --text-2: #7a8694;
+  --text-3: #4a5568;
+  --amber: #4a9eff;
+  --amber-dim: #2d80e0;
+  --amber-glow: rgba(74,158,255,0.12);
+  --cyan: #f7c948;
+  --cyan-dim: #d4aa35;
+  --cyan-glow: rgba(247,201,72,0.1);
+  --green: #6bcb77;
+  --red: #ff6b6b;
+  --purple: #c9b1ff;
+  --easy: #6bcb77;
+  --medium: #f5a623;
+  --hard: #ff6b6b;
+  --radius: 6px;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════ */
+#app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+}
+
+/* ═══════════════════════════════════════
+   TOPBAR
+   ═══════════════════════════════════════ */
+#topbar {
+  grid-column: 1 / -1;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 24px;
+  position: relative;
+  z-index: 50;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--amber);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--text-0);
+  letter-spacing: -0.5px;
+}
+
+.logo-text span { color: var(--amber); }
+
+.top-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.top-nav button {
+  background: none;
+  border: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.top-nav button:hover { background: var(--bg-3); color: var(--text-0); }
+.top-nav button.active { background: var(--amber-glow); color: var(--amber); }
+
+.top-spacer { flex: 1; }
+
+.progress-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.progress-track {
+  width: 120px;
+  height: 4px;
+  background: var(--bg-4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--cyan));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.stats-chip {
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stats-chip .num { color: var(--amber); font-weight: 600; }
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════════ */
+#sidebar {
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-search {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.sidebar-search input {
+  width: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 7px 10px 7px 32px;
+  color: var(--text-0);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.sidebar-search input:focus { border-color: var(--amber); }
+.sidebar-search input::placeholder { color: var(--text-3); }
+
+.search-icon {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#sidebar-list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px 0;
+}
+
+#sidebar-list::-webkit-scrollbar { width: 4px; }
+#sidebar-list::-webkit-scrollbar-track { background: transparent; }
+#sidebar-list::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+
+.sidebar-section-header {
+  padding: 10px 14px 6px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sidebar-section-header:hover { color: var(--text-2); }
+
+.pattern-header {
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+  margin: 1px 6px;
+  transition: background 0.1s;
+}
+
+.pattern-header:hover { background: var(--bg-3); }
+
+.pattern-icon { font-size: 12px; width: 18px; text-align: center; }
+.pattern-name {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-1);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.pattern-progress {
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.pattern-progress.done { color: var(--green); }
+
+.pattern-questions { display: none; }
+.pattern-questions.open { display: block; }
+
+.q-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 42px;
+  cursor: pointer;
+  border-radius: 4px;
+  margin: 1px 6px;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.q-item:hover { background: var(--bg-3); }
+
+.q-item.active {
+  background: var(--amber-glow);
+}
+
+.q-item.active .q-title { color: var(--amber); }
+
+.q-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-3);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.q-status.solved {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.q-status.attempted {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.q-title {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.q-diff {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.q-diff.Easy { color: var(--easy); }
+.q-diff.Medium { color: var(--medium); }
+.q-diff.Hard { color: var(--hard); }
+
+/* ═══════════════════════════════════════
+   MAIN AREA
+   ═══════════════════════════════════════ */
+#main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   QUESTION PANEL
+   ═══════════════════════════════════════ */
+#question-panel {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  flex-shrink: 0;
+}
+
+.panel-tab {
+  padding: 10px 16px;
+  font-size: 11px;
+  color: var(--text-2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-family: var(--font-mono);
+}
+
+.panel-tab:hover { color: var(--text-0); }
+.panel-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.panel-content::-webkit-scrollbar { width: 4px; }
+.panel-content::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 2px; }
+
+/* Question Header */
+.q-header {
+  margin-bottom: 20px;
+}
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.q-num {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.diff-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.diff-badge.Easy { background: rgba(107,203,119,0.1); color: var(--easy); border: 1px solid rgba(107,203,119,0.2); }
+.diff-badge.Medium { background: rgba(245,166,35,0.1); color: var(--medium); border: 1px solid rgba(245,166,35,0.2); }
+.diff-badge.Hard { background: rgba(255,107,107,0.1); color: var(--hard); border: 1px solid rgba(255,107,107,0.2); }
+
+.pattern-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--cyan-glow);
+  color: var(--cyan);
+  border: 1px solid rgba(247,201,72,0.2);
+}
+
+.q-title-main {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-0);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+/* Description */
+.q-description {
+  font-size: 13px;
+  color: var(--text-1);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.q-description code {
+  background: var(--bg-3);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.q-description strong { color: var(--text-0); }
+
+/* Hint */
+.hint-section {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.hint-toggle {
+  font-size: 11px;
+  color: var(--amber);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.hint-content {
+  font-size: 12px;
+  color: var(--text-1);
+  margin-top: 8px;
+  display: none;
+  line-height: 1.6;
+}
+
+.hint-content.visible { display: block; }
+
+/* Solution tab */
+.solution-block {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════
+   CODE PANEL
+   ═══════════════════════════════════════ */
+#code-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-0);
+}
+
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.code-toolbar-label {
+  font-size: 11px;
+  color: var(--text-2);
+  flex: 1;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn-ghost {
+  background: var(--bg-3);
+  color: var(--text-1);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost:hover { background: var(--bg-4); color: var(--text-0); }
+
+.btn-run {
+  background: var(--bg-3);
+  color: var(--cyan);
+  border: 1px solid rgba(247,201,72,0.3);
+}
+
+.btn-run:hover { background: var(--cyan-glow); }
+
+.btn-submit {
+  background: var(--amber);
+  color: var(--bg-0);
+  border: none;
+}
+
+.btn-submit:hover { background: var(--amber-dim); }
+.btn-submit:active { transform: scale(0.97); }
+
+/* Editor */
+#editor-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#code-editor {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--text-0);
+  border: none;
+  outline: none;
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  resize: none;
+  caret-color: var(--amber);
+  tab-size: 4;
+}
+
+#code-editor::selection { background: rgba(74,158,255,0.2); }
+
+/* Results panel */
+#results-panel {
+  height: 220px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.results-header {
+  padding: 8px 16px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.results-label {
+  font-size: 11px;
+  color: var(--text-2);
+  flex: 1;
+}
+
+.result-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: none;
+}
+
+.result-badge.pass { display: inline; background: rgba(107,203,119,0.1); color: var(--green); border: 1px solid rgba(107,203,119,0.2); }
+.result-badge.fail { display: inline; background: rgba(255,107,107,0.1); color: var(--red); border: 1px solid rgba(255,107,107,0.2); }
+.result-badge.error { display: inline; background: rgba(201,177,255,0.1); color: var(--purple); border: 1px solid rgba(201,177,255,0.2); }
+
+.results-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.results-body::-webkit-scrollbar { width: 4px; height: 4px; }
+.results-body::-webkit-scrollbar-thumb { background: var(--bg-4); }
+
+.results-empty {
+  color: var(--text-3);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+}
+
+.results-error {
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+}
+
+.results-success {
+  color: var(--green);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.results-output {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.exec-time {
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 6px;
+}
+
+/* ═══════════════════════════════════════
+   WELCOME SCREEN
+   ═══════════════════════════════════════ */
+#welcome-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 40px;
+  grid-column: 2;
+}
+
+.welcome-logo {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--text-0);
+  margin-bottom: 8px;
+  letter-spacing: -2px;
+}
+
+.welcome-logo span { color: var(--amber); }
+
+.welcome-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  max-width: 600px;
+  margin-bottom: 32px;
+}
+
+.welcome-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: left;
+  transition: border-color 0.2s;
+}
+
+.welcome-card:hover { border-color: var(--amber); }
+
+.welcome-card-icon { font-size: 24px; margin-bottom: 8px; }
+.welcome-card-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-0); margin-bottom: 4px; }
+.welcome-card-desc { font-size: 11px; color: var(--text-2); line-height: 1.5; }
+
+.welcome-hint {
+  font-size: 12px;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ═══════════════════════════════════════
+   TOAST NOTIFICATION
+   ═══════════════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  font-size: 12px;
+  color: var(--text-0);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 100;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#toast.success { border-color: rgba(107,203,119,0.4); }
+#toast.error-toast { border-color: rgba(255,107,107,0.4); }
+
+/* ═══════════════════════════════════════
+   SCROLLBAR GLOBAL
+   ═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-1); }
+::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeIn 0.2s ease forwards; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 12px; height: 12px;
+  border: 2px solid var(--bg-4);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+
+/* Loading overlay */
+#loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-0);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 200;
+  transition: opacity 0.5s;
+}
+
+.loading-logo {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-0);
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+
+.loading-logo span { color: var(--amber); }
+
+.loading-bar-track {
+  width: 200px; height: 3px;
+  background: var(--bg-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--cyan));
+  border-radius: 2px;
+  width: 0;
+  transition: width 0.4s ease;
+}
+
+.loading-status {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* Keyboard shortcut badge */
+.kbd {
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Pyodide loading state */
+.pyodide-loading {
+  color: var(--text-3);
+  font-size: 11px;
+  font-style: italic;
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-overlay">
+  <div class="loading-logo">Python<span>Forge</span></div>
+  <div class="loading-bar-track">
+    <div class="loading-bar-fill" id="loading-bar"></div>
+  </div>
+  <div class="loading-status" id="loading-status">Loading Python runtime...</div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- App -->
+<div id="app">
+  <!-- Topbar -->
+  <div id="topbar">
+    <div class="logo">
+      <div class="logo-icon">🐍</div>
+      <span class="logo-text">Python<span>Forge</span></span>
+    </div>
+
+    <div class="top-nav">
+      <button id="btn-patterns" class="active" onclick="switchMode('patterns')">📚 Patterns (60)</button>
+    </div>
+
+    <div class="top-spacer"></div>
+
+    <div class="progress-bar-container">
+      <span class="progress-label">Progress</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="stats-chip">
+      <span>Solved</span>
+      <span class="num" id="solved-count">0</span>
+      <span>/ <span id="total-count">60</span></span>
+    </div>
+
+    <div class="stats-chip">
+      <span>🔥 Streak</span>
+      <span class="num" id="streak-count">0</span>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div class="sidebar-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search questions..." oninput="filterQuestions(this.value)">
+    </div>
+    <div id="sidebar-list"></div>
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Welcome screen -->
+    <div id="welcome-screen">
+      <div class="welcome-logo">Python<span>Forge</span></div>
+      <p class="welcome-sub">Master Python interview patterns through deliberate practice.<br>60 questions across 12 patterns — run code directly in the browser.</p>
+      <div class="welcome-grid">
+        <div class="welcome-card">
+          <div class="welcome-card-icon">🧠</div>
+          <div class="welcome-card-title">12 Patterns</div>
+          <div class="welcome-card-desc">5 questions each, Easy to Hard</div>
+        </div>
+        <div class="welcome-card">
+          <div class="welcome-card-icon">🐍</div>
+          <div class="welcome-card-title">Live Python</div>
+          <div class="welcome-card-desc">Pyodide runtime in the browser</div>
+        </div>
+        <div class="welcome-card">
+          <div class="welcome-card-icon">✓</div>
+          <div class="welcome-card-title">Auto-check</div>
+          <div class="welcome-card-desc">Submit to verify your output</div>
+        </div>
+      </div>
+      <p class="welcome-hint">← Select a question from the sidebar to begin</p>
+    </div>
+
+    <!-- Question panel -->
+    <div id="question-panel" style="display:none">
+      <div class="panel-tabs">
+        <div class="panel-tab active" onclick="switchTab('description', this)">Description</div>
+        <div class="panel-tab" onclick="switchTab('solution', this)">Solution</div>
+        <div class="panel-tab" onclick="switchTab('notes', this)">My Notes</div>
+      </div>
+
+      <div class="panel-content" id="tab-description">
+        <!-- Filled by JS -->
+      </div>
+      <div class="panel-content tab-pane" id="tab-solution">
+        <!-- Filled by JS -->
+      </div>
+      <div class="panel-content tab-pane" id="tab-notes">
+        <textarea id="notes-editor" style="width:100%;height:calc(100vh - 160px);background:transparent;border:none;outline:none;color:var(--text-1);font-family:var(--font-mono);font-size:12px;line-height:1.8;resize:none;" placeholder="Write your notes here...&#10;&#10;Tips, edge cases, observations..."></textarea>
+      </div>
+    </div>
+
+    <!-- Code panel -->
+    <div id="code-panel" style="display:none">
+      <div class="code-toolbar">
+        <span class="code-toolbar-label">Python Editor &nbsp;<span class="kbd">Ctrl+Enter</span> to run</span>
+        <button class="btn btn-ghost" onclick="resetEditor()">↺ Reset</button>
+        <button class="btn btn-run" id="run-btn" onclick="runCode()">▶ Run</button>
+        <button class="btn btn-submit" onclick="submitSolution()">✓ Submit</button>
+      </div>
+
+      <div id="editor-container">
+        <textarea id="code-editor" spellcheck="false" placeholder="# Write your Python solution here&#10;def solution(...):\n    pass"></textarea>
+      </div>
+
+      <div id="results-panel">
+        <div class="results-header">
+          <span class="results-label" id="results-label">Output</span>
+          <span class="result-badge" id="result-badge"></span>
+        </div>
+        <div class="results-body" id="results-body">
+          <div class="results-empty">▷ Run your code to see output</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pyodide -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+<!-- Questions data -->
+<script src="questions.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let pyodide = null;
+let pyodideReady = false;
+let currentQuestion = null;
+let currentMode = 'patterns';
+
+// ─── Persistent state ───────────────────────────────────────
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('pythonforge_state') || '{}'); }
+  catch { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem('pythonforge_state', JSON.stringify(state));
+}
+function getProgress() { return loadState().progress || {}; }
+function setProgress(qId, status, code) {
+  const s = loadState();
+  if (!s.progress) s.progress = {};
+  s.progress[qId] = { status, code, ts: Date.now() };
+  saveState(s);
+}
+function getNotes(qId) { return (loadState().notes || {})[qId] || ''; }
+function setNotes(qId, text) {
+  const s = loadState();
+  if (!s.notes) s.notes = {};
+  s.notes[qId] = text;
+  saveState(s);
+}
+function getStreak() {
+  const s = loadState();
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (!s.lastSolveDay) return 0;
+  if (s.lastSolveDay === today || s.lastSolveDay === yesterday) return s.streak || 0;
+  return 0;
+}
+function bumpStreak() {
+  const s = loadState();
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (s.lastSolveDay === today) return;
+  s.streak = s.lastSolveDay === yesterday ? (s.streak || 0) + 1 : 1;
+  s.lastSolveDay = today;
+  saveState(s);
+}
+
+// ═══════════════════════════════════════════════════════════
+// PYODIDE INIT
+// ═══════════════════════════════════════════════════════════
+async function initPyodide() {
+  const bar = document.getElementById('loading-bar');
+  const status = document.getElementById('loading-status');
+
+  try {
+    setLoadProgress(bar, 10, status, 'Initializing Pyodide...');
+    pyodide = await loadPyodide({
+      indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
+    });
+    setLoadProgress(bar, 60, status, 'Loading Python packages...');
+    await pyodide.loadPackage(['micropip']);
+    setLoadProgress(bar, 85, status, 'Warming up runtime...');
+    // Warm-up run
+    pyodide.runPython('print("PythonForge ready")');
+    setLoadProgress(bar, 100, status, 'Ready!');
+    pyodideReady = true;
+    setTimeout(() => {
+      const overlay = document.getElementById('loading-overlay');
+      overlay.style.opacity = '0';
+      setTimeout(() => { overlay.style.display = 'none'; }, 500);
+      buildSidebar();
+      updateStats();
+    }, 400);
+  } catch (err) {
+    setLoadProgress(bar, 100, status, 'Failed to load Python runtime.');
+    bar.style.background = 'var(--red)';
+    console.error('Pyodide failed:', err);
+  }
+}
+
+function setLoadProgress(bar, pct, statusEl, msg) {
+  bar.style.width = pct + '%';
+  statusEl.textContent = msg;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════
+function buildSidebar(filter = '') {
+  const list = document.getElementById('sidebar-list');
+  list.innerHTML = '';
+  const progress = getProgress();
+  const filterLow = filter.toLowerCase();
+
+  const hdr = document.createElement('div');
+  hdr.className = 'sidebar-section-header';
+  hdr.innerHTML = '<span>Pattern Practice</span>';
+  list.appendChild(hdr);
+
+  PATTERNS.forEach(pat => {
+    const allQs = QUESTIONS.filter(q => q.pattern === pat.id);
+    const patQs = allQs.filter(q => !filter || q.title.toLowerCase().includes(filterLow));
+    if (patQs.length === 0 && filter) return;
+
+    const solved = allQs.filter(q => progress[q.id]?.status === 'solved').length;
+    const isDone = solved === allQs.length;
+
+    const patEl = document.createElement('div');
+    patEl.className = 'pattern-header';
+    patEl.innerHTML = `
+      <span class="pattern-icon">${pat.icon}</span>
+      <span class="pattern-name">${pat.name}</span>
+      <span class="pattern-progress ${isDone ? 'done' : ''}">${solved}/${allQs.length}</span>
+    `;
+
+    const qList = document.createElement('div');
+    qList.className = 'pattern-questions';
+    if (filter || (currentQuestion && allQs.find(q => q.id === currentQuestion.id))) {
+      qList.classList.add('open');
+    }
+
+    patEl.addEventListener('click', () => qList.classList.toggle('open'));
+
+    (filter ? patQs : allQs).forEach(q => {
+      const st = progress[q.id]?.status;
+      qList.appendChild(makeQItem(q, st));
+    });
+
+    list.appendChild(patEl);
+    list.appendChild(qList);
+  });
+}
+
+function makeQItem(q, status) {
+  const el = document.createElement('div');
+  el.className = 'q-item' + (currentQuestion?.id === q.id ? ' active' : '');
+  el.dataset.qid = q.id;
+  el.innerHTML = `
+    <div class="q-status ${status === 'solved' ? 'solved' : status === 'attempted' ? 'attempted' : ''}"></div>
+    <span class="q-title">${q.title}</span>
+    <span class="q-diff ${q.difficulty}">${q.difficulty[0]}</span>
+  `;
+  el.addEventListener('click', () => loadQuestion(q));
+  return el;
+}
+
+function filterQuestions(val) {
+  buildSidebar(val);
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD QUESTION
+// ═══════════════════════════════════════════════════════════
+function loadQuestion(q) {
+  currentQuestion = q;
+
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('question-panel').style.display = 'flex';
+  document.getElementById('code-panel').style.display = 'flex';
+
+  document.querySelectorAll('.q-item').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.qid) === q.id);
+  });
+
+  const activeItem = document.querySelector(`.q-item[data-qid="${q.id}"]`);
+  if (activeItem) {
+    const parent = activeItem.closest('.pattern-questions');
+    if (parent) parent.classList.add('open');
+    activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  switchTab('description', document.querySelector('.panel-tab'));
+  document.querySelectorAll('.panel-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+
+  renderDescription(q);
+
+  document.getElementById('tab-solution').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;font-weight:600">Reference Solution</div>
+      <pre class="solution-block">${escHtml(q.solution)}</pre>
+    </div>
+    <div style="font-size:11px;color:var(--text-3)">
+      ⚠️ Try solving it yourself first before checking!
+    </div>
+  `;
+
+  document.getElementById('notes-editor').value = getNotes(q.id);
+  document.getElementById('notes-editor').oninput = () => setNotes(q.id, document.getElementById('notes-editor').value);
+
+  const saved = getProgress()[q.id];
+  document.getElementById('code-editor').value = saved?.code || '';
+  resetResults();
+}
+
+function renderDescription(q) {
+  const pat = PATTERNS.find(p => p.id === q.pattern);
+  const patNum = QUESTIONS.filter(qi => qi.pattern === q.pattern).indexOf(q) + 1;
+
+  document.getElementById('tab-description').innerHTML = `
+    <div class="q-header fade-in">
+      <div class="q-meta">
+        <span class="q-num">P${q.pattern} · Q${patNum}</span>
+        <span class="diff-badge ${q.difficulty}">${q.difficulty}</span>
+        <span class="pattern-badge">${pat?.icon} ${pat?.name}</span>
+      </div>
+      <div class="q-title-main">${q.title}</div>
+    </div>
+
+    <div class="q-description fade-in">${q.description.replace(/\\n/g, '<br>').replace(/\n/g, '<br>')}</div>
+
+    <div class="hint-section fade-in">
+      <div class="hint-toggle" onclick="toggleHint(this)">
+        💡 <span>Show Hint</span>
+      </div>
+      <div class="hint-content">${q.hint}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CODE EXECUTION
+// ═══════════════════════════════════════════════════════════
+async function runCode() {
+  if (!currentQuestion) return;
+  if (!pyodideReady) { showToast('Python runtime still loading...', 'error'); return; }
+
+  const userCode = document.getElementById('code-editor').value.trim();
+  if (!userCode) return;
+
+  const runBtn = document.getElementById('run-btn');
+  runBtn.innerHTML = '<span class="spinner"></span> Running';
+  runBtn.disabled = true;
+
+  const t0 = performance.now();
+  try {
+    // Capture stdout
+    pyodide.runPython(`
+import sys, io
+_captured_output = io.StringIO()
+sys.stdout = _captured_output
+`);
+
+    const setup = currentQuestion.setup || '';
+    const fullCode = setup + '\n' + userCode + '\n' + currentQuestion.testCode;
+    pyodide.runPython(fullCode);
+
+    pyodide.runPython('sys.stdout = sys.__stdout__');
+    const output = pyodide.runPython('_captured_output.getvalue()');
+    const elapsed = (performance.now() - t0).toFixed(1);
+
+    showOutput(output || '(no output)', elapsed);
+    setBadge('');
+  } catch (err) {
+    pyodide.runPython('sys.stdout = sys.__stdout__');
+    showResultsError(err.message);
+    setBadge('error');
+  }
+
+  runBtn.innerHTML = '▶ Run';
+  runBtn.disabled = false;
+}
+
+async function submitSolution() {
+  if (!currentQuestion) return;
+  if (!pyodideReady) { showToast('Python runtime still loading...', 'error'); return; }
+
+  const userCode = document.getElementById('code-editor').value.trim();
+  if (!userCode) { showToast('Write a solution first!', 'error'); return; }
+
+  const runBtn = document.getElementById('run-btn');
+  const submitBtn = document.querySelector('.btn-submit');
+  submitBtn.innerHTML = '<span class="spinner"></span>';
+  submitBtn.disabled = true;
+
+  const q = currentQuestion;
+  const checks = q.checks || [];
+
+  // If no checks defined, just run and accept
+  if (checks.length === 0) {
+    await runCode();
+    setBadge('pass');
+    setProgress(q.id, 'solved', userCode);
+    bumpStreak();
+    showToast('✓ Marked as solved!', 'success');
+    updateStats(); buildSidebar();
+    document.querySelectorAll('.q-item').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.qid) === q.id);
+    });
+    submitBtn.innerHTML = '✓ Submit';
+    submitBtn.disabled = false;
+    return;
+  }
+
+  const t0 = performance.now();
+  let allPassed = true;
+  let failDetail = '';
+
+  try {
+    pyodide.runPython(`
+import sys, io
+_captured_output = io.StringIO()
+sys.stdout = _captured_output
+`);
+    const setup = q.setup || '';
+    pyodide.runPython(setup + '\n' + userCode);
+    pyodide.runPython('sys.stdout = sys.__stdout__');
+
+    for (const check of checks) {
+      try {
+        const result = String(pyodide.runPython(check.call)).trim();
+        const expected = String(check.expected).trim();
+        if (result !== expected) {
+          allPassed = false;
+          failDetail = `${check.call}\nExpected: ${expected}\nGot:      ${result}`;
+          break;
+        }
+      } catch (e) {
+        allPassed = false;
+        failDetail = `Error on check: ${check.call}\n${e.message}`;
+        break;
+      }
+    }
+  } catch (err) {
+    pyodide.runPython('sys.stdout = sys.__stdout__');
+    allPassed = false;
+    failDetail = err.message;
+  }
+
+  const elapsed = (performance.now() - t0).toFixed(1);
+
+  if (allPassed) {
+    // Also run testCode to show output
+    await runCode();
+    setBadge('pass');
+    setProgress(q.id, 'solved', userCode);
+    bumpStreak();
+    showToast('✓ All checks passed! Solved!', 'success');
+    updateStats(); buildSidebar();
+    document.querySelectorAll('.q-item').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.qid) === q.id);
+    });
+  } else {
+    setProgress(q.id, 'attempted', userCode);
+    updateStats();
+    setBadge('fail');
+    document.getElementById('results-body').innerHTML = `
+      <div class="results-error">✗ Test failed:\n${escHtml(failDetail)}</div>
+      <div class="exec-time">⚡ ${elapsed}ms</div>
+    `;
+    showToast('✗ Output mismatch. Check the hint!', 'error');
+  }
+
+  submitBtn.innerHTML = '✓ Submit';
+  submitBtn.disabled = false;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULTS DISPLAY
+// ═══════════════════════════════════════════════════════════
+function showOutput(output, elapsed) {
+  document.getElementById('results-body').innerHTML = `
+    <div class="results-output">${escHtml(output)}</div>
+    <div class="exec-time">⚡ ${elapsed}ms</div>
+  `;
+}
+
+function showResultsError(msg) {
+  document.getElementById('results-body').innerHTML =
+    `<div class="results-error">${escHtml(msg)}</div>`;
+}
+
+function resetResults() {
+  document.getElementById('results-body').innerHTML = '<div class="results-empty">▷ Run your code to see output</div>';
+  setBadge('');
+}
+
+function setBadge(type) {
+  const badge = document.getElementById('result-badge');
+  badge.className = 'result-badge';
+  if (type === 'pass') { badge.classList.add('pass'); badge.textContent = '✓ Accepted'; }
+  else if (type === 'fail') { badge.classList.add('fail'); badge.textContent = '✗ Wrong Answer'; }
+  else if (type === 'error') { badge.classList.add('error'); badge.textContent = '⚠ Error'; }
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════════
+function updateStats() {
+  const progress = getProgress();
+  const total = QUESTIONS.length;
+  const solved = Object.values(progress).filter(p => p.status === 'solved').length;
+  const pct = total > 0 ? Math.round(solved / total * 100) : 0;
+
+  document.getElementById('solved-count').textContent = solved;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('streak-count').textContent = getStreak();
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODE / TABS
+// ═══════════════════════════════════════════════════════════
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('search-input').value = '';
+  buildSidebar();
+  document.getElementById('welcome-screen').style.display = 'flex';
+  document.getElementById('question-panel').style.display = 'none';
+  document.getElementById('code-panel').style.display = 'none';
+  currentQuestion = null;
+}
+
+function switchTab(name, clickedEl) {
+  ['description', 'solution', 'notes'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.panel-tab').forEach(el => el.classList.remove('active'));
+  if (clickedEl) clickedEl.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EDITOR
+// ═══════════════════════════════════════════════════════════
+function resetEditor() {
+  document.getElementById('code-editor').value = '';
+  resetResults();
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runCode();
+  }
+  if (e.key === 'Tab' && document.activeElement.id === 'code-editor') {
+    e.preventDefault();
+    const el = document.getElementById('code-editor');
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.substring(0, start) + '    ' + el.value.substring(end);
+    el.selectionStart = el.selectionEnd = start + 4;
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// TOAST / UTILS
+// ═══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type === 'success' ? 'success' : 'error-toast');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function toggleHint(el) {
+  const content = el.nextElementSibling;
+  const isVisible = content.classList.contains('visible');
+  content.classList.toggle('visible');
+  el.querySelector('span').textContent = isVisible ? 'Show Hint' : 'Hide Hint';
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Init
+window.addEventListener('load', () => {
+  document.getElementById('tab-description').style.display = 'block';
+  document.getElementById('tab-solution').style.display = 'none';
+  document.getElementById('tab-notes').style.display = 'none';
+  initPyodide();
+});
+</script>
+</body>
+</html>
